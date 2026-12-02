@@ -1,0 +1,770 @@
+% Presentación explicada del proyecto (versión compacta, con diccionario y guion).
+% Compilar diapositivas:  pdflatex presentacion_explicada.tex
+% Compilar guion (notas): pdflatex -jobname=presentacion_explicada_guion "\def\guion{1}\input{presentacion_explicada.tex}"
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% --- Paleta del curso (notebooks DES504) ---
+\definecolor{azul}{HTML}{1E3A8A}
+\definecolor{rojo}{HTML}{A85750}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{grisclaro}{HTML}{F3F4F6}
+\definecolor{celeste}{HTML}{BFDBFE}
+\definecolor{verde}{HTML}{047857}
+
+\usetheme{default}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{alerted text}{fg=rojo}
+\setbeamercolor{block title}{bg=azul,fg=white}
+\setbeamercolor{block body}{bg=grisclaro}
+\setbeamercolor{block title alerted}{bg=rojo,fg=white}
+\setbeamercolor{block body alerted}{bg=grisclaro}
+\setbeamercolor{block title example}{bg=verde,fg=white}
+\setbeamercolor{block body example}{bg=grisclaro}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded]
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{1em}\color{gris}\tiny DES504 · Fertilizante y maíz en el Perú
+  \hfill Abreviaturas: diapositiva 2 \hfill
+  \insertframenumber{} / \inserttotalframenumber\hspace{1em}}\vspace{0.6em}}
+
+\ifdefined\guion
+  \setbeameroption{show only notes}
+  \setbeamerfont{note page}{size=\small}
+\fi
+
+% Franja inferior con la idea que el público debe llevarse de cada diapositiva
+\newcommand{\ideaclave}[1]{%
+  \vfill
+  \begin{tikzpicture}
+    \node[fill=azul, text=white, rounded corners=3pt, inner sep=5pt,
+          text width=\dimexpr\textwidth-10pt\relax, font=\small]
+      {\textbf{Idea clave:} #1};
+  \end{tikzpicture}}
+\newcommand{\verificar}{\textcolor{rojo}{\scriptsize[verificar]}}
+\newcommand{\sig}[1]{\textbf{\textcolor{azul}{#1}}}
+
+\title{Efecto causal del fertilizante químico\\sobre el rendimiento del maíz en el Perú}
+\subtitle{Pregunta, identificación, estimación y datos}
+\author{Victor Valero}
+\institute{DES504 Inferencia Causal Aplicada con Python · UNI 2026\\Prof. Dr. Jaime Lincovil}
+\date{Noviembre de 2026}
+
+\begin{document}
+
+% ==================================================================
+\begin{frame}
+  \titlepage
+  \note{
+    \textbf{Abrir (20 s).} ``Mi proyecto responde una pregunta simple: si un agricultor peruano
+    usa fertilizante químico en su maíz, ¿cuántos kilos más por hectárea obtiene \emph{por causa}
+    del fertilizante? Y además, ¿ese efecto es igual con riego que sin riego, en costa, sierra y selva?''
+    \medskip
+
+    \textbf{Orden de la charla:} el proyecto $\to$ problema $\to$ qué medimos $\to$ el DAG (contexto, grafo, identificación) $\to$ resultados en datos simulados
+    $\to$ por qué descarto IV $\to$ datos reales $\to$ próximos pasos.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{Diccionario de abreviaturas y símbolos}
+  \scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.05}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.25\textwidth}
+    \textbf{\textcolor{rojo}{Estimadores}}\\[0.2em]
+    \begin{tabular}{@{}>{\bfseries}l L{2.45cm}@{}}
+      ATE  & Efecto promedio del tratamiento \\
+      CATE & ATE dentro de un subgrupo \\
+      OLS  & Mínimos cuadrados (regresión lineal) \\
+      IPW  & Ponderar por la inversa de $e(X)$ \\
+      AIPW & IPW aumentado: regresión + pesos (doble robustez) \\
+      DML  & \emph{Double Machine Learning} \\
+      IV   & Variable instrumental \\
+      2SLS & Mínimos cuadrados en 2 etapas \\
+      F    & Fuerza del instrumento (1.ª etapa) \\
+      IC   & Intervalo de confianza \\
+      SE   & Error estándar \\
+    \end{tabular}
+
+    \column{0.25\textwidth}
+    \textbf{\textcolor{rojo}{Grafos y supuestos}}\\[0.2em]
+    \begin{tabular}{@{}>{\bfseries}l L{2.35cm}@{}}
+      DAG  & Grafo dirigido acíclico: flecha = causa \\
+      ADMG & DAG con $\leftrightarrow$ para confusores ocultos \\
+      PC   & Algoritmo de descubrimiento causal \\
+      FCI  & PC que admite confusores ocultos \\
+      SHD  & Distancia entre dos grafos \\
+      DGP  & Datos simulados con verdad conocida \\
+      NDE/NIE & Efecto directo / indirecto \\
+      GCE  & Niveles del libro: 1 media, 2 forma, 3 geometría \\
+      E-value, $\Gamma$ & Sensibilidad a confusión oculta \\
+      Overlap & Hay tratados y no tratados comparables \\
+    \end{tabular}
+
+    \column{0.24\textwidth}
+    \textbf{\textcolor{rojo}{Notación}}\\[0.2em]
+    \begin{tabular}{@{}>{\bfseries}l L{2.1cm}@{}}
+      $T$ & Usa fertilizante (1/0) \\
+      $Y$ & Rendimiento (kg/ha) \\
+      $X$ & Covariables observadas \\
+      $U$ & No observadas: capital, suelo \\
+      $M$ & Mediador: mano de obra \\
+      $Y(1)$ & Rendimiento si fertiliza \\
+      $Y(0)$ & Rendimiento si no fertiliza \\
+      $\tau$ & Efecto causal \\
+      $do(T{=}t)$ & Fijar $T$ desde fuera (intervenir) \\
+      $e(X)$ & $P(T{=}1\mid X)$, \emph{propensity score} \\
+    \end{tabular}
+
+    \column{0.24\textwidth}
+    \textbf{\textcolor{rojo}{Fuentes de datos}}\\[0.2em]
+    \begin{tabular}{@{}>{\bfseries}l L{1.95cm}@{}}
+      INEI & Instituto Nac.\ de Estadística e Informática \\
+      ENA & Encuesta Nacional Agropecuaria \\
+      CENAGRO & Censo Nacional Agropecuario 2012 \\
+      SENAMHI & Servicio Nac.\ de Meteorología e Hidrología \\
+      PISCO & Grilla de lluvia y temperatura (SENAMHI) \\
+      OSM & OpenStreetMap \\
+      MTC & Min.\ de Transportes y Comunicaciones \\
+      UBIGEO & Código de 6 dígitos del distrito \\
+    \end{tabular}
+  \end{columns}
+  \note{
+    \textbf{No leer la tabla.} Decir: ``Dejo aquí las siglas; el pie de cada diapositiva remite a esta página.
+    Las tres que más voy a usar son ATE, CATE y AIPW.''
+    \medskip
+
+    \textbf{Si preguntan por AIPW:} ``Combina dos modelos, uno para el rendimiento y otro para la probabilidad
+    de fertilizar. Basta que uno de los dos esté bien especificado para que el estimador sea consistente;
+    por eso se llama doblemente robusto.''
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{1. El proyecto en una mirada}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \textbf{Contexto: el maíz en tres sistemas productivos}\\[0.3em]
+    \footnotesize
+    \begin{tabular}{@{}l L{4.6cm}@{}}
+      \toprule
+      \textbf{Costa}  & Maíz amarillo duro, con riego, mecanizado, \textbf{uso alto} de fertilizante \\
+      \textbf{Sierra} & Maíz amiláceo (choclo, cancha, mote), secano, parcelas pequeñas, \textbf{uso bajo} \\
+      \textbf{Selva}  & Maíz amarillo duro de secano; suelos y lluvias muy distintos \\
+      \bottomrule
+    \end{tabular}\\[0.5em]
+    \small
+    Para diseñar programas de entrega o subsidio de fertilizantes hace falta saber cuánto
+    rendimiento \textbf{causa} el fertilizante, y \textbf{dónde}.\\[0.4em]
+    \footnotesize
+    \textbf{Tipo de estudio:} observacional. Nadie asignó el fertilizante al azar; los agricultores
+    decidieron, y esa decisión depende de lo mismo que el rendimiento.
+
+    \column{0.5\textwidth}
+    \textbf{Qué hace el proyecto, paso a paso}\\[0.3em]
+    \begin{tikzpicture}[>=Stealth, node distance=0.14cm,
+        paso/.style={draw=none, rounded corners=2pt, text width=6.1cm, inner sep=3pt, font=\footnotesize, align=left},
+        hecho/.style={paso, fill=verde!15}, curso/.style={paso, fill=celeste!60}, sig/.style={paso, fill=grisclaro}]
+      \node[hecho] (a) {\textbf{1. Pregunta y estimandos:} ATE, CATE por riego y región};
+      \node[hecho, below=of a] (b) {\textbf{2. DAG a priori:} supuestos causales escritos como grafo};
+      \node[hecho, below=of b] (c) {\textbf{3. Identificación:} backdoor $\Rightarrow$ qué controlar y qué falta};
+      \node[hecho, below=of c] (d) {\textbf{4. Estimación:} naive, OLS, IPW, AIPW validados en una simulación con verdad conocida};
+      \node[curso, below=of d] (e) {\textbf{5. Datos reales:} ENA + clima + distancias};
+      \node[sig, below=of e] (f) {\textbf{6. Extensiones:} FCI, DML y bosques causales, red bayesiana};
+      \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[->, gris] (\u.south) -- (\v.north);
+    \end{tikzpicture}\\[0.2em]
+    \scriptsize
+    \colorbox{verde!15}{hecho} \colorbox{celeste!60}{en curso} \colorbox{grisclaro}{según avance el curso}
+  \end{columns}
+  \ideaclave{sin experimento, la validez del resultado descansa en los supuestos del DAG; por eso el DAG es el centro del proyecto.}
+  \note{
+    \textbf{Mensaje (1 min).} ``El maíz se siembra en tres sistemas muy distintos. En la costa casi todos fertilizan
+    y tienen riego; en la sierra casi nadie. Si quiero saber cuánto aporta el fertilizante, no puedo hacer un experimento
+    nacional: trabajo con encuestas. Por eso el proyecto tiene seis pasos, y los cuatro primeros ya están hechos
+    sobre datos simulados.''
+    \medskip
+
+    \textbf{Encuadre:} la guía lo ubica en la Categoría 2, propuesta 1: descubrimiento estructural y estimación
+    heterogénea bajo confusión latente. En la Etapa 1 de la rúbrica, Formulación, DAG e Identificación pesan 20\,\% cada una.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{2. El problema: ¿quien fertiliza rinde más \emph{por} el fertilizante?}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{alertblock}{Pregunta del proyecto}
+      \small ¿Cuánto aumenta el rendimiento del maíz (kg/ha) por usar fertilizante químico,
+      y cómo cambia ese efecto con el \textbf{riego} y la \textbf{región natural}?
+    \end{alertblock}
+    \footnotesize
+    \textbf{Por qué no basta comparar promedios.} Quien fertiliza también suele:
+    \begin{itemize}\setlength\itemsep{0pt}
+      \item tener \textbf{riego} y estar en la \textbf{costa},
+      \item tener más \textbf{capital} para comprar insumos,
+      \item usar \textbf{semilla mejorada}.
+    \end{itemize}
+    Todo eso sube el rendimiento por sí solo: la comparación directa
+    mezcla el efecto del fertilizante con el de esas ventajas.\\[0.3em]
+    \textbf{En la simulación:} la diferencia de promedios da \alert{1848 kg/ha};
+    el efecto verdadero es \textbf{515 kg/ha} (\alert{3,6 veces} menos).
+
+    \column{0.45\textwidth}
+    \small
+    \textbf{Las piezas del problema}\\[0.3em]
+    \begin{tabular}{@{}c L{4.9cm}@{}}
+      \toprule
+      $T$ & Usa fertilizante químico en la parcela (sí / no) \\
+      $Y$ & Rendimiento de maíz en la campaña (kg/ha) \\
+      $X$ & Región, altitud, clima, distancia a la capital de provincia, tamaño, título, riego, semilla \\
+      $U$ & \textcolor{gris}{Capital del hogar y fertilidad del suelo: \textbf{no se observan}} \\
+      $M$ & Mano de obra: ocurre \emph{después} de fertilizar $\Rightarrow$ \alert{no se controla} \\
+      \bottomrule
+    \end{tabular}\\[0.4em]
+    \footnotesize
+    \textbf{Por qué importa:} sirve para evaluar programas de entrega o subsidio de fertilizantes.
+  \end{columns}
+  \ideaclave{la pregunta es causal (``¿qué pasaría si la misma parcela fertilizara?''), no de asociación.}
+  \note{
+    \textbf{Mensaje (1 min).} ``Si comparo a los que fertilizan con los que no, la diferencia es enorme,
+    pero no es justa: los que fertilizan ya tienen riego, más capital y mejor semilla.
+    Mi trabajo es separar el efecto del fertilizante del efecto de esas ventajas.''
+    \medskip
+
+    \textbf{Explicar M:} ``La mano de obra cambia \emph{porque} fertilizo (hay que aplicar el producto). Si la controlo,
+    le quito al fertilizante parte de su propio efecto.''
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{3. Qué se mide y qué se espera encontrar}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \textbf{Tres estimandos, de lo simple a lo detallado}\\[0.4em]
+    \small
+    \begin{block}{ATE: efecto promedio \hfill \footnotesize Nivel 1}
+      $\tau_{\mathrm{ATE}} = \mathbb{E}[Y(1)-Y(0)]$\\
+      \footnotesize ``En promedio, ¿cuántos kg/ha suma fertilizar?''
+    \end{block}
+    \begin{block}{CATE: efecto por subgrupo}
+      $\tau(x) = \mathbb{E}[Y(1)-Y(0)\mid \text{riego},\text{región}]$\\
+      \footnotesize ``¿Sirve más en la costa con riego que en la sierra de secano?''
+    \end{block}
+    \begin{block}{Distribución intervencional \hfill \footnotesize Nivel 2}
+      $P(Y\mid do(T{=}1))$ vs.\ $P(Y\mid do(T{=}0))$ con una red bayesiana\\
+      \footnotesize ``¿Cambia la forma de la distribución? (p.\ ej.\ menos cosechas malas)''
+    \end{block}
+
+    \column{0.5\textwidth}
+    \textbf{Hipótesis y cómo se ponen a prueba}\\[0.3em]
+    \footnotesize
+    \begin{tabular}{@{}l L{3.4cm} L{2.6cm}@{}}
+      \toprule
+      & Hipótesis & Prueba \\
+      \midrule
+      H1 & El fertilizante sube el rendimiento: ATE $>0$ & IC del ATE con AIPW \\
+      H2 & Con riego el efecto es mayor (sin agua el nitrógeno rinde poco) & CATE riego vs.\ secano \\
+      H3 & El efecto difiere entre costa, sierra y selva & CATE por región \\
+      H4 & Comparar promedios \alert{sobrestima} el efecto & Naive vs.\ AIPW \\
+      H5 & Queda confusión oculta (capital, suelo) & FCI: aristas $\leftrightarrow$ \\
+      H6 & Las distribuciones difieren en forma, no solo en media & Red bayesiana \\
+      \bottomrule
+    \end{tabular}\\[0.4em]
+    \textbf{Descartado:} ``el riego media el efecto''. El riego existe \emph{antes} de la campaña:
+    es confusor y modificador, no mediador.
+  \end{columns}
+  \note{
+    \textbf{Mensaje (1 min).} ``Mido tres cosas. Primero el efecto promedio. Luego si ese efecto cambia
+    según haya riego o según la región. Y como extensión, si el fertilizante cambia la forma de la distribución
+    de rendimientos, por ejemplo si reduce las campañas muy malas.''
+    \medskip
+
+    \textbf{Destacar H2:} es la hipótesis con más contenido agronómico: sin agua, la planta no aprovecha el nitrógeno.
+    \medskip
+
+    \textbf{Si preguntan por los niveles:} son los de la jerarquía del libro: Nivel 1 compara medias,
+    Nivel 2 compara distribuciones completas.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{4. El DAG (1/3): contexto y a qué se ciñe}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \begin{block}{Qué representa}
+      \footnotesize
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \textbf{Unidad:} una parcela de maíz en \textbf{una} campaña agrícola (agosto--julio), en el Perú.
+        \item \textbf{Momento:} corte transversal. Se fertiliza al inicio de la campaña, antes de conocer la lluvia.
+        \item \textbf{Origen:} conocimiento agronómico, fijado \emph{antes} de ver los datos.
+        \item \textbf{Lectura:} cada flecha es un efecto directo supuesto; cada flecha \emph{ausente} es un supuesto más fuerte.
+      \end{itemize}
+    \end{block}
+
+    \column{0.33\textwidth}
+    \textbf{Rol de cada variable}\\[0.2em]
+    \footnotesize
+    \begin{tabular}{@{}L{1.75cm}L{2.65cm}@{}}
+      \toprule
+      \colorbox{rojo!30}{Tratamiento} & Fertilizante \\
+      \colorbox{azul!25}{Resultado} & Rendimiento \\
+      \colorbox{celeste}{Confusor} & Región, altitud, clima, distancia, tamaño, título, riego, semilla $\Rightarrow$ \textbf{se ajustan} \\
+      \fcolorbox{azul}{celeste}{Modificador} & Riego y región $\Rightarrow$ \textbf{definen el CATE} \\
+      \colorbox{verde!25}{Mediador} & Mano de obra $\Rightarrow$ \alert{no se ajusta} \\
+      \colorbox{grisclaro}{Latente (U)} & Capital del hogar, suelo $\Rightarrow$ \textbf{sensibilidad} \\
+      \bottomrule
+    \end{tabular}
+
+    \column{0.31\textwidth}
+    \begin{alertblock}{Lo que el DAG \emph{no} cubre}
+      \footnotesize
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \textbf{Dosis} ni tipo de fertilizante: $T$ es sí/no.
+        \item \textbf{Efectos entre parcelas} vecinas (se asume SUTVA).
+        \item \textbf{Dinámica entre años:} el rendimiento pasado sí influye en la decisión actual, pero exige un panel.
+        \item \textbf{Microclima:} el clima entra promediado por distrito.
+        \item \textbf{Habilidad del productor:} otro latente, con proxy solo si la base trae educación \verificar.
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+  \ideaclave{el DAG describe una sola decisión (fertilizar o no) en una sola campaña; sus conclusiones valen dentro de ese marco.}
+  \note{
+    \textbf{Mensaje (1,5 min).} ``Antes de mostrar el grafo, digo qué representa. Es una parcela de maíz en una campaña.
+    La decisión de fertilizar se toma al sembrar, antes de saber cuánto va a llover. Lo construí con agronomía y antes
+    de mirar datos, para no acomodar el grafo a los resultados.''
+    \medskip
+
+    ``Cada variable tiene un rol, y el rol dice qué hago con ella. Los confusores se controlan. El riego y la región,
+    además, cambian el tamaño del efecto: con ellos defino el CATE. La mano de obra es un mediador: no se controla.
+    El capital y el suelo no los observo: los trato con análisis de sensibilidad.''
+    \medskip
+
+    \textbf{Por qué decir lo que no cubre:} muestra que conozco los límites. Si preguntan por la dosis: ``depende de
+    lo que registre la base; si viene en kg/ha, el tratamiento pasa a ser continuo''.
+    \medskip
+
+    \textbf{SUTVA en una frase:} el rendimiento de mi parcela depende solo de si \emph{yo} fertilizo, no de lo que haga el vecino.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{4. El DAG (2/3): qué causa qué}
+  \begin{columns}[c]
+    \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}[>=Stealth, xscale=0.8, yscale=0.7, every node/.style={transform shape},
+        v/.style={draw=none, rounded corners=3pt, fill=celeste, font=\scriptsize, minimum height=0.5cm, inner sep=2.5pt, align=center},
+        mod/.style={v, draw=azul, line width=1.1pt},
+        lat/.style={v, fill=grisclaro, draw=gris, dashed},
+        e/.style={->, gris!80, line width=0.5pt},
+        eu/.style={->, gris, dashed, line width=0.5pt}]
+      \node[mod] (reg) at (0,3) {Región};
+      \node[v]   (alt) at (2.6,3) {Altitud};
+      \node[v]   (cli) at (7.2,3) {Clima};
+      \node[v]   (dis) at (0,1.5) {Distancia};
+      \node[mod] (rie) at (2.6,1.5) {Riego};
+      \node[v]   (sem) at (4.9,1.5) {Semilla};
+      \node[v, fill=rojo, text=white, font=\scriptsize\bfseries] (t) at (4.9,0) {Fertilizante};
+      \node[v, fill=azul, text=white, font=\scriptsize\bfseries] (y) at (9.4,0) {Rendimiento};
+      \node[v, fill=verde!25] (mo) at (7.2,-1.1) {Mano de obra};
+      \node[v]   (tam) at (2.6,-1.3) {Tamaño};
+      \node[v]   (tit) at (0,-1.3) {Título};
+      \node[lat] (cap) at (4.9,-2.6) {Capital (U)};
+      \node[lat] (sue) at (9.4,-2.6) {Suelo (U)};
+
+      % contexto geográfico
+      \draw[e] (reg) -- (alt); \draw[e] (reg) -- (rie);
+      \draw[e] (reg) to[bend left=12] (t);
+      \draw[e] (reg) to[out=50, in=110] (y);
+      \draw[e] (alt) -- (cli); \draw[e] (alt) -- (rie);
+      \draw[e] (cli) -- (y);
+      % acceso a mercados
+      \draw[e] (dis) to[bend left=25] (sem);
+      \draw[e] (dis) -- (t);
+      \draw[e] (dis) to[out=-25, in=200] (y);
+      % paquete tecnológico
+      \draw[e] (rie) -- (sem); \draw[e] (rie) -- (t);
+      \draw[e] (rie) to[bend left=10] (y); \draw[e] (rie) to[bend right=8] (mo);
+      \draw[e] (sem) -- (t); \draw[e] (sem) -- (y);
+      \draw[e] (tam) -- (tit); \draw[e] (tam) -- (t); \draw[e] (tam) -- (mo);
+      % latentes
+      \draw[eu] (cap) -- (tam); \draw[eu] (cap) -- (tit);
+      \draw[eu] (cap) to[bend left=30] (rie); \draw[eu] (cap) to[bend right=35] (sem);
+      \draw[eu, rojo, line width=0.9pt] (cap) -- (t); \draw[eu, rojo, line width=0.9pt] (cap) -- (y);
+      \draw[eu] (sue) -- (y);
+      % efecto de interés y mediación
+      \draw[->, verde, line width=1pt] (t) -- (mo); \draw[->, verde, line width=1pt] (mo) -- (y);
+      \draw[->, rojo, line width=1.8pt] (t) -- node[above, font=\scriptsize\bfseries, text=rojo]{efecto buscado} (y);
+    \end{tikzpicture}\\[0.1em]
+    {\scriptsize
+     \textcolor{rojo}{\textbf{Rojo grueso:}} efecto buscado \quad
+     \textcolor{verde}{\textbf{Verde:}} canal por mano de obra\\
+     \textcolor{rojo}{\textbf{Rojo punteado:}} no se puede bloquear \quad
+     \textcolor{gris}{\textbf{Gris punteado:}} no observado\\
+     \textcolor{azul}{\textbf{Borde azul:}} modifica el tamaño del efecto (CATE)}
+
+    \column{0.42\textwidth}
+    \textbf{Por qué cada grupo de flechas}\\[0.2em]
+    \scriptsize
+    \begin{tabular}{@{}L{2.25cm}L{3.75cm}@{}}
+      \toprule
+      Región, altitud $\to$ clima, riego & Gradiente térmico ($\approx-0{,}55\,^\circ$C por 100 m); los valles bajos tienen más riego \\
+      Distancia $\to T$, semilla, $Y$ & Insumo lejano es más caro; también cambian precios y asistencia \\
+      Riego, semilla $\to T$ & Con agua asegurada invertir es menos riesgoso; semilla y fertilizante van en paquete \\
+      Capital $\to$ todo & La liquidez compra insumos e inversiones; \alert{no se observa} \\
+      $T \to$ mano de obra $\to Y$ & Aplicar fertilizante exige jornales \\
+      \bottomrule
+    \end{tabular}\\[0.3em]
+    \textbf{Flechas que \emph{no} dibujé (supuestos):}
+    \begin{itemize}\setlength\itemsep{0pt}
+      \item Clima $\not\to T$: se fertiliza antes de ver la lluvia.
+      \item Suelo $\not\to T$: \alert{dudoso}; con suelo pobre quizá se fertiliza más. Va como limitación.
+      \item $Y \not\to$ nada: se mide al final de la campaña.
+    \end{itemize}
+  \end{columns}
+  \note{
+    \textbf{Cómo recorrer el grafo (1,5 min).} Ir de izquierda a derecha: ``Arriba está el contexto geográfico: región,
+    altitud y clima. A la izquierda, el acceso a mercados: la distancia. En el centro, el paquete tecnológico: riego,
+    semilla y fertilizante, que suelen adoptarse juntos. Abajo, lo que no veo: el capital del hogar y el suelo.''
+    \medskip
+
+    ``La flecha roja gruesa es lo que quiero medir. La verde es el canal por la mano de obra: es parte del efecto,
+    por eso no la controlo. Las rojas punteadas son el problema: el capital causa a la vez el fertilizante y el rendimiento.''
+    \medskip
+
+    \textbf{Pregunta probable:} \emph{¿Y si el suelo sí afecta la decisión de fertilizar?} Entonces el suelo sería otro confusor
+    oculto. El signo del sesgo es ambiguo: si quien tiene suelo pobre fertiliza más, el sesgo es negativo.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{4. El DAG (3/3): identificación con el criterio backdoor}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \small
+    \textbf{Idea:} un camino \emph{backdoor} entra a $T$ por una flecha ($T \leftarrow \cdots \to Y$) y genera
+    asociación sin ser efecto. Para aislar $T\to Y$ hay que \textbf{bloquearlos todos} sin tocar descendientes de $T$.\\[0.4em]
+    \footnotesize
+    \begin{tabular}{@{}cL{4.1cm}L{1.9cm}@{}}
+      \toprule
+      & Camino backdoor & Se bloquea con \\
+      \midrule
+      1 & $T \leftarrow$ Riego $\to Y$ & riego \\
+      2 & $T \leftarrow$ Región $\to Y$ & región \\
+      3 & $T \leftarrow$ Semilla $\to Y$ & semilla \\
+      4 & $T \leftarrow$ Distancia $\to Y$ & distancia \\
+      5 & $T \leftarrow$ Tamaño $\leftarrow$ Capital $\to Y$ & tamaño \\
+      \rowcolor{rojo!12}
+      6 & $T \leftarrow$ \textbf{Capital} $\to Y$ & \alert{\textbf{imposible}} \\
+      \bottomrule
+    \end{tabular}\\[0.3em]
+    \scriptsize\textcolor{gris}{Verificado en el notebook con d-separación (\texttt{networkx}), sobre el grafo sin las flechas que salen de $T$.}
+
+    \column{0.47\textwidth}
+    \footnotesize
+    \begin{tabular}{@{}L{2.1cm}L{4.3cm}@{}}
+      \toprule
+      Si ajusto por\ldots & ¿Cumple backdoor? \\
+      \midrule
+      Todo lo observado ($X$) & \textcolor{rojo}{\textbf{No}}: queda abierto el camino 6 \\
+      $X$ + capital & \textcolor{verde}{\textbf{Sí}}, pero el capital no está en la base \\
+      $X$ + mano de obra & \textcolor{rojo}{\textbf{No}}: es descendiente de $T$ \\
+      \bottomrule
+    \end{tabular}\\[0.4em]
+    \begin{block}{Qué hago con el camino 6}
+      \footnotesize
+      \begin{enumerate}\setlength\itemsep{1pt}
+        \item \textbf{Ajustar por $X$}: tamaño, título y riego sirven de proxies del capital.
+        \item \textbf{Medir el sesgo que podría quedar}: E-value, $\Gamma$ de Rosenbaum.
+        \item \textbf{Buscar el latente}: FCI debería marcar $T \leftrightarrow Y$.
+      \end{enumerate}
+    \end{block}
+  \end{columns}
+  \ideaclave{el ATE no queda identificado de forma exacta. Se nombra el supuesto más frágil y se mide cuánto pesa.}
+  \note{
+    \textbf{Mensaje (1,5 min).} ``Con el grafo enumero los caminos que entran al fertilizante por detrás. Cinco se cierran
+    controlando variables que sí tengo. El sexto, a través del capital del hogar, no tiene ninguna variable observada en
+    medio: no lo puedo cerrar.''
+    \medskip
+
+    ``No lo escondo: lo convierto en estrategia. Ajusto por lo observado, mido con sensibilidad qué tan fuerte tendría que
+    ser el capital para anular el efecto, y uso FCI para ver si los datos delatan al confusor oculto.''
+    \medskip
+
+    \textbf{Si piden las reglas:} cadena y horquilla se bloquean al condicionar en el nodo central; un colisionador
+    ($A\to B\leftarrow C$) se \emph{abre} al condicionar. En el DAG, Título es colisionador entre Tamaño y Capital.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{5. Resultados: el método probado donde conozco la respuesta}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\textwidth]{figuras/estimaciones.pdf}\\
+    {\scriptsize \textcolor{gris}{Simulación (DGP): 5000 parcelas, semilla 42. Línea roja: efecto verdadero = 515 kg/ha.}}
+
+    \column{0.43\textwidth}
+    \footnotesize
+    \begin{tabular}{@{}L{3.3cm}rr@{}}
+      \toprule
+      Estimador: qué hace & ATE & Sesgo \\
+      \midrule
+      \textbf{Naive}: resta promedios & 1848 & $+259\%$ \\
+      \textbf{OLS}: regresión de $Y$ sobre $T$ y $X$ & 587 & $+14\%$ \\
+      \textbf{IPW}: repondera para imitar un experimento & 783 & $+52\%$ \\
+      \textbf{AIPW}: regresión + pesos, cross-fit $k{=}5$ & 607 & $+18\%$ \\
+      \textcolor{gris}{\textbf{Oráculo}: AIPW que también ve $U$} & \textcolor{gris}{530} & \textcolor{gris}{$+3\%$} \\
+      \bottomrule
+    \end{tabular}\\[0.5em]
+    \small
+    \begin{itemize}\setlength\itemsep{1pt}
+      \item Ajustar por $X$ quita la mayor parte del sesgo.
+      \item El sesgo que queda es del \alert{capital oculto}: cuando el oráculo lo ve, desaparece.
+      \item AIPW: IC 95\,\% $[556,\,659]$ kg/ha.
+    \end{itemize}
+  \end{columns}
+  \ideaclave{se valida el pipeline en datos donde la verdad es conocida, antes de aplicarlo a la base real.}
+  \note{
+    \textbf{Mensaje (1,5 min).} ``Antes de tocar datos reales, simulé parcelas donde \emph{yo} fijé que el efecto
+    verdadero es 515 kg/ha. Así puedo ver qué estimador se acerca.''
+    \medskip
+
+    ``Restar promedios da 3,6 veces el efecto. Al ajustar por lo observado bajo a cerca de 600. El 15--18\,\% que queda
+    no es error del método: es el capital oculto. Lo pruebo con el oráculo, que ve el capital y llega a 530.''
+    \medskip
+
+    \textbf{Si preguntan por qué IPW queda peor que OLS:} los pesos se vuelven extremos donde casi todos fertilizan
+    (costa); AIPW lo corrige en parte con el modelo de resultado.
+    \medskip
+
+    \textbf{Advertencia honesta:} son datos simulados; la base real aún no está integrada.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{6. Heterogeneidad: ¿dónde sirve más el fertilizante?}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+    \includegraphics[width=\textwidth]{figuras/cate.pdf}\\
+    {\scriptsize \textcolor{gris}{Barras: CATE estimado con AIPW, IC 95\,\%. Raya roja: CATE verdadero del DGP.}}
+    \column{0.38\textwidth}
+    \small
+    \textbf{Cómo se calcula:} AIPW da a cada parcela una puntuación $\hat\psi_i$; el CATE de un subgrupo es su promedio.\\[0.5em]
+    \textbf{Qué muestra:}
+    \begin{itemize}\setlength\itemsep{1pt}
+      \item Con riego el efecto es mayor en las tres regiones $\Rightarrow$ apoya \textbf{H2}.
+      \item Las regiones difieren $\Rightarrow$ \textbf{H3}.
+    \end{itemize}
+    \textbf{Cuidado:} costa en secano tiene solo $n=79$ parcelas y un IC muy ancho.
+    Es un problema de \alert{overlap}: casi nadie en la costa deja de fertilizar.
+  \end{columns}
+  \ideaclave{el promedio esconde diferencias: con riego el fertilizante rinde más en las tres regiones.}
+  \note{
+    \textbf{Mensaje (1 min).} ``El efecto promedio no cuenta toda la historia. Con riego, el fertilizante rinde
+    más en las tres regiones, como predice la agronomía.''
+    \medskip
+
+    ``La barra de costa en secano tiene un intervalo enorme porque hay muy pocos casos. En la base real tendré que
+    revisar el overlap; si no hay soporte común, restrinjo el análisis a sierra y selva.''
+    \medskip
+
+    \textbf{Overlap en una frase:} para comparar necesito parcelas parecidas con y sin fertilizante; si en un grupo
+    todos fertilizan, no tengo contra qué comparar.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{7. ¿Por qué no usar una variable instrumental?}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \small
+    \textbf{Idea de IV:} buscar algo ($Z$) que mueva el uso de fertilizante pero que afecte el
+    rendimiento \emph{solo} a través del fertilizante (\textbf{exclusión}).\\[0.4em]
+    \textbf{Candidato:} distancia a la capital de provincia, análogo a Card (1995).
+    \begin{center}
+    \begin{tikzpicture}[node distance=0.9cm and 0.6cm, >=Stealth, every node/.style={font=\scriptsize}]
+      \node[draw,rounded corners,fill=celeste] (z) {Distancia $Z$};
+      \node[draw,rounded corners,fill=rojo!25,right=of z] (t) {Fertilizante $T$};
+      \node[draw,rounded corners,fill=azul!20,right=of t] (y) {Rendimiento $Y$};
+      \node[draw,rounded corners,below=0.8cm of t] (s) {Semilla};
+      \draw[->] (z) -- (t); \draw[->] (t) -- (y);
+      \draw[->,rojo,thick] (z) to[bend left=35] node[above]{precios, acceso} (y);
+      \draw[->,rojo,thick] (z) |- (s); \draw[->,rojo,thick] (s) -| (y);
+    \end{tikzpicture}
+    \end{center}
+    \footnotesize Las flechas rojas son caminos que \alert{no pasan por $T$}: violan la exclusión.
+
+    \column{0.47\textwidth}
+    \small
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      & ATE & F & Sesgo \\
+      \midrule
+      IV Wald & 4940 & 212 & $+859\%$ \\
+      IV 2SLS + controles & 1150 & 81 & $+123\%$ \\
+      \textbf{Verdad} & \textbf{515} & --- & --- \\
+      \bottomrule
+    \end{tabular}\\[0.6em]
+    \begin{alertblock}{Lección (Teorema 5.2)}
+      La fuerza del instrumento se puede medir ($F \gg 10$).
+      La exclusión \textbf{no se puede probar con datos}: hay que defenderla con teoría.
+      Un instrumento fuerte pero inválido da un efecto muy sesgado.
+    \end{alertblock}
+  \end{columns}
+  \ideaclave{IV queda descartado; la estrategia es ajuste por backdoor más análisis de sensibilidad.}
+  \note{
+    \textbf{Mensaje (1 min).} ``Probé la idea clásica de Card: usar la distancia como instrumento. Estadísticamente
+    es fortísimo, F de 212. Pero la distancia también cambia los precios y el acceso a semilla, y eso afecta
+    el rendimiento sin pasar por el fertilizante. Resultado: estima 4940 cuando la verdad es 515.''
+    \medskip
+
+    \textbf{Conexión con la clase:} es exactamente el Teorema 5.2: la relevancia se prueba, la exclusión no.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{8. Datos reales: qué fuentes y cómo se unen}
+  \footnotesize
+  \begin{tabular}{@{}L{2.4cm}L{2.1cm}L{4.0cm}L{4.4cm}@{}}
+    \toprule
+    Fuente & Unidad & Qué aporta & Limitación \\
+    \midrule
+    \textbf{ENA} (INEI) \newline \alert{base principal} & Productor y parcela, por cultivo & $Y$ = producción / superficie cosechada; fertilizante, semilla, riego, tamaño, tenencia & Cuestionario cambia entre años; fertilizante quizá registrado por unidad agropecuaria y no por cultivo \verificar \\
+    \textbf{PISCO} (SENAMHI) & Grilla de $\sim$10 km & Lluvia y temperatura de la campaña (ago--jul) & Promediada por distrito: pierde el microclima \\
+    \textbf{OSM} / INEI / MTC & Red vial & Distancia por carretera a la capital de provincia & Medida desde el distrito, no desde la parcela \\
+    \textbf{CENAGRO 2012} & Censo & Contexto distrital (adopción, tenencia) & No registra producción: \alert{no sirve para $Y$} \verificar \\
+    \textbf{Base del docente} & \textcolor{rojo}{por revisar} & Si trae $Y$, $T$ y $X$, reemplaza el ensamblaje & Confirmar unidad, año y variables \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \centering
+  \begin{tikzpicture}[>=Stealth, node distance=0.15cm,
+      box/.style={draw, rounded corners, minimum height=0.8cm, align=center, font=\scriptsize, inner sep=3pt},
+      mas/.style={font=\large\bfseries, text=gris}]
+    \node[box, fill=azul!15] (ena) {ENA\\maíz, $Y$, $T$};
+    \node[mas, right=of ena] (p1) {+};
+    \node[box, fill=celeste, right=of p1] (pisco) {PISCO\\clima por distrito};
+    \node[mas, right=of pisco] (p2) {+};
+    \node[box, fill=celeste, right=of p2] (osm) {OSM\\ruta más corta};
+    \node[mas, right=of osm] (p3) {+};
+    \node[box, fill=grisclaro, right=of p3] (cen) {CENAGRO\\contexto};
+    \node[box, fill=rojo!20, right=1.3cm of cen, font=\scriptsize\bfseries] (fin) {Dataset analítico\\1 fila = parcela\\de maíz por campaña};
+    \draw[->, very thick, rojo] (cen) -- node[above, font=\scriptsize\ttfamily]{UBIGEO} (fin);
+  \end{tikzpicture}\\[0.1em]
+  {\scriptsize\textcolor{gris}{Todas las fuentes se unen por el UBIGEO del distrito; hay que armonizar los distritos creados después de 2012.}}
+  \ideaclave{la ENA da rendimiento y tratamiento; las demás fuentes agregan clima y acceso por distrito.}
+  \note{
+    \textbf{Mensaje (1 min).} ``La base principal es la ENA del INEI, porque es la que trae producción por cultivo,
+    y con eso construyo el rendimiento. A cada parcela le agrego el clima de PISCO y la distancia por carretera.
+    Todo se une por el UBIGEO del distrito.''
+    \medskip
+
+    \textbf{Ser transparente:} lo marcado [verificar] todavía no lo he confirmado en el diccionario de la ENA.
+    Si la base del docente ya trae estas variables, la uso directamente.
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{9. Riesgos y plan de trabajo}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    \begin{alertblock}{Riesgos y cómo se tratan}
+      \footnotesize
+      \begin{tabular}{@{}L{2.2cm}L{2.9cm}@{}}
+        \textbf{Capital oculto} & Proxies, E-value, $\Gamma$ de Rosenbaum, FCI \\[0.2em]
+        \textbf{Overlap en costa} & Recortar al soporte común o a sierra y selva \\[0.2em]
+        \textbf{Rendimiento autorreportado} & Convertir unidades locales (arroba, saco), depurar outliers \\[0.2em]
+        \textbf{Variables mixtas} & Elegir el test de independencia en PC/FCI; discretizar para la red bayesiana \\[0.2em]
+        \textbf{Factores de expansión} & Decidir si el ATE es muestral o poblacional \\
+      \end{tabular}
+    \end{alertblock}
+
+    \column{0.52\textwidth}
+    \textbf{Cronograma, al ritmo del curso}\\[0.3em]
+    \footnotesize
+    \begin{tabular}{@{}L{1.7cm}L{4.9cm}@{}}
+      \toprule
+      Etapa & Qué se agrega al proyecto \\
+      \midrule
+      \textcolor{verde}{\textbf{Hecho}} \newline caps.\ 1--5 & Pregunta, DAG, estimadores de Nivel 1 validados, IV descartado \\
+      Siguiente & Integrar la base real: auditoría y primera estimación \\
+      Caps.\ 10--11 & Mediación por mano de obra (NDE/NIE); sensibilidad y placebo \\
+      Caps.\ 14--15 & Backdoor formal con \texttt{pgmpy} \\
+      Cap.\ 20 & PC/FCI con conocimiento previo; estabilidad por bootstrap \\
+      Caps.\ 23--24 & CATE con DML y bosques causales \\
+      Cierre & Red bayesiana: $P(Y\mid do(T))$, Nivel 2 \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+  \ideaclave{lo hecho es la base metodológica; lo que sigue depende de integrar la base real.}
+  \note{
+    \textbf{Mensaje (1 min).} ``El riesgo principal ya lo nombré: el capital oculto. Lo trato con sensibilidad:
+    ¿qué tan fuerte tendría que ser un confusor oculto para anular el efecto?''
+    \medskip
+
+    ``El plan sigue el curso: cada capítulo nuevo agrega una pieza. Lo inmediato es integrar la base real.''
+  }
+\end{frame}
+
+% ==================================================================
+\begin{frame}{Cierre: tres mensajes y decisiones pendientes}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{exampleblock}{Lo que hay que recordar}
+      \small
+      \begin{enumerate}\setlength\itemsep{2pt}
+        \item Comparar promedios \textbf{multiplica por 3,6} el efecto del fertilizante: la pregunta exige método causal.
+        \item Ajustando por lo observado (AIPW) el sesgo baja de $+259\%$ a $+18\%$; lo que queda es el
+              \textbf{capital oculto}, y se reporta con sensibilidad.
+        \item El efecto es \textbf{mayor con riego}: la política de fertilizantes debería mirar también el agua.
+      \end{enumerate}
+    \end{exampleblock}
+    \column{0.47\textwidth}
+    \textbf{Decisiones pendientes con el docente}
+    \small
+    \begin{enumerate}\setlength\itemsep{2pt}
+      \item ¿Se aprueba el encuadre Cat.\ 2 \#1 con datos reales?
+      \item ¿La base del docente trae rendimiento, fertilizante y UBIGEO? ¿Año y unidad?
+      \item ¿Maíz amiláceo, amarillo duro o ambos?
+      \item ¿$T$ como uso (sí/no) o como dosis (kg/ha)?
+      \item ¿ATE muestral o poblacional (factores de expansión)?
+    \end{enumerate}
+  \end{columns}
+  \vfill
+  \centering\Large\textcolor{azul}{\textbf{Gracias. ¿Preguntas?}}
+  \note{
+    \textbf{Cerrar (30 s).} Repetir los tres mensajes sin mirar la diapositiva. Luego pasar a las decisiones
+    pendientes: es el momento de pedir retroalimentación concreta.
+    \medskip
+
+    \textbf{Preguntas probables y respuesta corta:}
+    \begin{itemize}
+      \item \emph{¿Por qué AIPW y no solo regresión?} Es doblemente robusto y con cross-fitting permite usar
+            machine learning sin sobreajuste.
+      \item \emph{¿Y si el capital oculto es muy fuerte?} El E-value dice cuán fuerte tendría que ser para anular el efecto.
+      \item \emph{¿Para qué FCI si ya tienes el DAG?} Para contrastar el DAG con los datos y detectar confusores ocultos.
+      \item \emph{¿Los resultados son reales?} Todavía no: son de la simulación; validan el método.
+    \end{itemize}
+  }
+\end{frame}
+
+\end{document}

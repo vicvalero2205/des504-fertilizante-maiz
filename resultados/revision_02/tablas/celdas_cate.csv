@@ -1,0 +1,7 @@
+region,riego,n,tratados,controles,adopcion,suficiente,MDE_kg_ha
+costa,0,79,42,37,0.532,False,559.0
+costa,1,946,820,126,0.867,True,243.0
+selva,0,658,137,521,0.208,True,198.0
+selva,1,326,174,152,0.534,True,258.0
+sierra,0,2430,702,1728,0.289,True,56.0
+sierra,1,561,346,215,0.617,True,140.0

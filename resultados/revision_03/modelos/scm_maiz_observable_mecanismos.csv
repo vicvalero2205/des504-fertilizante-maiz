@@ -1,0 +1,13 @@
+nodo,padres,mecanismo
+region,—,Empirical Distribution
+altitud_msnm,region,Discrete AdditiveNoiseModel using LinearRegression
+precip_mm,region,Discrete AdditiveNoiseModel using Pipeline
+dist_capital_km,region,AdditiveNoiseModel using HistGradientBoostingRegressor
+tamano_ha,region,AdditiveNoiseModel using HistGradientBoostingRegressor
+temp_c,altitud_msnm,AdditiveNoiseModel using Pipeline
+riego,"altitud_msnm, region",Discrete AdditiveNoiseModel using LinearRegression
+titulo,tamano_ha,Discrete AdditiveNoiseModel using Pipeline
+semilla_mejorada,"dist_capital_km, region, riego",Discrete AdditiveNoiseModel using LinearRegression
+fertilizante,"dist_capital_km, region, riego, semilla_mejorada, tamano_ha",Discrete AdditiveNoiseModel using LinearRegression
+mano_obra_dias_ha,"fertilizante, riego, tamano_ha",AdditiveNoiseModel using HistGradientBoostingRegressor
+rendimiento_kg_ha,"dist_capital_km, fertilizante, mano_obra_dias_ha, precip_mm, region, riego, semilla_mejorada",Discrete AdditiveNoiseModel using HistGradientBoostingRegressor

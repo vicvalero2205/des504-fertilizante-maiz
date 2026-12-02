@@ -1,0 +1,7 @@
+metodo,ate,se,ic95_inf,ic95_sup,sesgo,sesgo_%
+Naive (dif. de medias),1848.2,41.2,1767.4,1929.0,1333.2,258.9
+OLS ajustado,586.5,18.7,549.9,623.1,71.5,13.9
+IPW (Hájek),616.0,,,,101.1,19.6
+AIPW cross-fit (k=5),607.4,26.2,556.0,658.8,92.5,18.0
+Matching PS 1:1 (ATT),847.3,32.0,784.6,910.0,221.6,35.4
+AIPW oráculo (observa U),529.8,27.0,476.9,582.7,14.9,2.9

@@ -1,0 +1,13 @@
+cap,metodo,factible,justificacion
+2,RCT / diferencia de medias,No,La adopción es decisión del agricultor; no hay asignación aleatoria
+3,Matching por PS,Sí (condicional),Overlap adecuado (0.4 % de ê extremos); depende de la CIA
+4,IPW / AIPW,Sí (principal),ESS ≥ 54% de n; doble robustez; depende de la CIA
+5,IV con distancia,No,F = 81 pero la distancia afecta Y por precios y semilla (exclusión)
+6,LATE,No,Requiere un instrumento válido y monotonía; no hay instrumento
+7,RDD,No (por ahora),"No hay umbral de elegibilidad en la base; posible si un subsidio usa un corte (tamaño, puntaje)"
+8,DiD,No (por ahora),La ENA es corte transversal repetido; posible con el shock de la urea 2022 a nivel distrito
+9,Control sintético,No,No hay una unidad agregada tratada única
+10,Mediación (mano de obra),Sí (condicional),Ignorabilidad secuencial; hereda el sesgo del confusor T–Y
+11,Cotas de Manski,Sí,Solo exige Y acotada; MTR/MTS con respaldo bibliográfico
+11,E-value / Γ de Rosenbaum / placebo,Sí,Cuantifican cuánta confusión latente anularía el efecto
+20,PC / FCI,Sí (exploratorio),n grande; variables mixtas → fisherz es aproximación

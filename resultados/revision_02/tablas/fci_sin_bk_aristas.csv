@@ -1,0 +1,20 @@
+,A,B,tipo,en DAG a priori,par con Capital (U) común
+0,altitud,costa,o->,True,False
+1,altitud,selva,o->,True,False
+2,altitud,temp,o-o,True,False
+3,costa,rend,<->,True,False
+4,costa,selva,<->,True,False
+5,costa,semilla,-->,False,False
+6,distancia,selva,o->,False,False
+7,fert,rend,-->,True,True
+8,fert,semilla,-->,True,True
+9,fert,titulo,<->,False,True
+10,log_tamano,fert,o->,True,True
+11,log_tamano,titulo,o->,True,True
+12,mano_obra,fert,o->,True,False
+13,mano_obra,riego,o-o,True,False
+14,precip,costa,o->,False,False
+15,precip,selva,o->,False,False
+16,rend,semilla,-->,True,True
+17,riego,rend,-->,True,True
+18,semilla,titulo,<->,False,True
