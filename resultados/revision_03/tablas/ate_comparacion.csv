@@ -1,6 +1,0 @@
-método,ate,se,IC95_inf,IC95_sup,sesgo,sesgo_%
-Diferencia ingenua (observacional),1848.2,41.2,1767.4,1929.0,1333.2,258.9
-"AIPW cross-fit (observacional, X)",607.4,26.2,556.0,658.8,92.5,18.0
-SCM observable: E[Y|do(T=1)] − E[Y|do(T=0)],607.0,,,,92.0,17.9
-SCM oráculo (con U): do(T),519.9,,,,5.0,1.0
-Experimento aleatorio del DGP: dif. de medias,475.7,41.8,393.7,557.6,-39.3,-7.6

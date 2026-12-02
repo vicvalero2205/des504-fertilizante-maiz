@@ -5,50 +5,43 @@
 
 > ¿Cuánto aumenta el rendimiento del maíz (kg/ha) usar fertilizante químico, y cómo cambia ese efecto con el riego y la región natural?
 
-El proyecto combina identificación por backdoor y estimación de Nivel 1 (AIPW/DML), cotas de Manski, descubrimiento causal (PC/FCI con `causal-learn`) y un modelo causal estructural construido desde el DAG con DoWhy (`dowhy.gcm`) para consultar $\mathbb{E}[Y \mid do(T)]$, validado con un experimento aleatorio simulado.
+## Por dónde empezar
 
-## Contenido
+Las **presentaciones** explican el proyecto y sus resultados:
 
-| Carpeta | Qué contiene |
+| Presentación | Contenido |
 |---|---|
-| [`datos/`](datos/) | Datos sintéticos con verdad conocida: asignación observacional (`maiz_dgp/`) y experimento aleatorio (`maiz_rct/`) |
-| [`src/`](src/) | Código modular: DGP, estimadores, factibilidad, cotas, descubrimiento causal, robustez y SCM |
-| [`notebooks/`](notebooks/) | Análisis reproducibles, uno por revisión |
-| [`resultados/`](resultados/) | Tablas, figuras y SCM guardados que generan los notebooks 02 y 03 |
-| [`referencias/`](referencias/) | Evidencia bibliográfica que sustenta cada arista del DAG, los supuestos y los métodos |
-| [`presentaciones/`](presentaciones/) | Diapositivas Beamer (PDF y fuente `.tex`) |
-| [`docs/`](docs/) | Pregunta y alcance, planificación (Etapa 1) y actas de las revisiones |
+| [Avance del proyecto](presentaciones/avance_revision1.pdf) | Versión más reciente (revisión 3): DAG, modelo causal estructural, experimento aleatorio y CATE |
+| [Resultados del Bloque I](presentaciones/resultados_bloqueI.pdf) | Estimadores, cotas de Manski, descubrimiento causal y robustez |
+| [Presentación explicada](presentaciones/presentacion_explicada.pdf) | Pregunta, variables y DAG, con diccionario de abreviaturas |
+
+## Estructura
+
+```text
+├── presentaciones/          PDF de las presentaciones
+├── notebooks/
+│   ├── creacion_datos/      00 · simula los datos y los guarda en datos/
+│   └── test/                01–03 · análisis causal sobre esos datos
+├── src/                     funciones que usan los notebooks
+├── datos/synthetic/         datos simulados (observacional y experimento aleatorio)
+├── referencias/             papers de apoyo
+└── docs/                    planificación del proyecto (Etapa 1)
+```
 
 ### Notebooks
 
-| Notebook | Revisión | Contenido |
-|---|---|---|
-| [`01_revision1_fertilizante_maiz.ipynb`](notebooks/01_revision1_fertilizante_maiz.ipynb) | 1 (2026-11-04) | DAG a priori, estimadores de Nivel 1, descarte de IV |
-| [`02_bloqueI_completo_fertilizante_maiz.ipynb`](notebooks/02_bloqueI_completo_fertilizante_maiz.ipynb) | 2 (2026-11-25) | Bloque I (caps. 1–12), cotas de Manski, factibilidad, PC/FCI, robustez y mediación |
-| [`03_scm_dowhy_experimento_aleatorio.ipynb`](notebooks/03_scm_dowhy_experimento_aleatorio.ipynb) | 3 (2026-12-02) | DAG v2 falsado, SCM con DoWhy, ATE con `do()`, independencia T–Y, RCT validado, CATE |
-
-### Presentaciones
-
-| Archivo | Contenido |
+| Notebook | Contenido |
 |---|---|
-| [`avance_revision1.pdf`](presentaciones/avance_revision1.pdf) | Avance actualizado a la revisión 3 (22 diapositivas) |
-| [`resultados_bloqueI.pdf`](presentaciones/resultados_bloqueI.pdf) | Resultados del Bloque I (22 diapositivas) |
-| [`presentacion_explicada.pdf`](presentaciones/presentacion_explicada.pdf) | Presentación del proyecto con diccionario de abreviaturas y DAG |
-
-### Documentos
-
-- [Planificación (Etapa 1)](docs/planificacion_etapa1.md)
-- [Pregunta y alcance](docs/fase1_pregunta_alcance.md)
-- Actas de revisión: [1](docs/revisiones/revision_01_2026-11-04.md) · [2](docs/revisiones/revision_02_2026-11-25.md) · [3](docs/revisiones/revision_03_2026-12-02.md)
+| [`creacion_datos/00_creacion_datos_simulados`](notebooks/creacion_datos/00_creacion_datos_simulados.ipynb) | Simula 5 000 parcelas en dos diseños (observacional y aleatorio) y muestra el efecto verdadero |
+| [`test/01_revision1_fertilizante_maiz`](notebooks/test/01_revision1_fertilizante_maiz.ipynb) | Revisión 1: DAG a priori y estimadores de Nivel 1 |
+| [`test/02_bloqueI_completo_fertilizante_maiz`](notebooks/test/02_bloqueI_completo_fertilizante_maiz.ipynb) | Revisión 2: Bloque I completo, cotas de Manski, PC/FCI y robustez |
+| [`test/03_scm_dowhy_experimento_aleatorio`](notebooks/test/03_scm_dowhy_experimento_aleatorio.ipynb) | Revisión 3: SCM con DoWhy, ATE con `do()`, experimento aleatorio y CATE |
 
 ## Cómo ejecutar
 
 ```bash
 pip install -r requirements.txt
-cd notebooks
 jupyter lab
 ```
 
-Los notebooks se abren desde `notebooks/`, porque resuelven `../src`, `../datos` y `../resultados` con rutas relativas. La semilla canónica es 42; al ejecutarlos se regeneran los datos sintéticos y los resultados.
-
-Para recompilar las presentaciones: `cd presentaciones && pdflatex <archivo>.tex` (usan las figuras de `presentaciones/figuras/` y de `resultados/`).
+Ejecutar primero `notebooks/creacion_datos/00_creacion_datos_simulados.ipynb` y después los de `notebooks/test/`. Semilla: 42.

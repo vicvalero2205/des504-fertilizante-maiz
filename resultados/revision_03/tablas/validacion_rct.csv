@@ -1,4 +1,0 @@
-experimento,n,p(T=1),dif_medias,IC95_inf,IC95_sup,ATE verdadero,IC cubre la verdad,máx |SMD|
-RCT del DGP,5000,0.502,475.658,393.668,557.648,514.948,True,0.046
-RCT desde SCM oráculo,5000,0.491,510.122,430.531,589.713,514.948,True,0.03
-RCT desde SCM observable,5000,0.491,634.019,554.22,713.819,514.948,False,0.018

@@ -158,3 +158,10 @@ def guardar(obs: pd.DataFrame, truth: pd.DataFrame, carpeta: str | Path) -> Path
     obs.to_csv(carpeta / "student.csv", index=False)
     truth.to_csv(carpeta / "truth_instructor_only.csv", index=False)
     return carpeta
+
+
+def cargar(carpeta: str | Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Lee ``student.csv`` y ``truth_instructor_only.csv`` que escribió :func:`guardar`."""
+    carpeta = Path(carpeta)
+    return (pd.read_csv(carpeta / "student.csv"),
+            pd.read_csv(carpeta / "truth_instructor_only.csv"))
