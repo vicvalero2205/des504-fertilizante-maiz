@@ -1,0 +1,1931 @@
+{
+  "meta": {
+    "proyecto": "Identificación causal del efecto del riego sobre la cosecha de maíz",
+    "descripcion": "Colección de DAGs alternativos para estimar el efecto causal del riego sobre el rendimiento del maíz y explorar supuestos de identificación.",
+    "tratamiento": "riego",
+    "resultado": "rendimiento_kg_ha",
+    "datos": {
+      "descripcion": "El script busca primero datos reales en datos/raw/*.csv, luego datos/real/*.csv y datos/*.csv; si no existen, usa el banco sintético.",
+      "busqueda": [
+        "datos/raw/*.csv",
+        "datos/real/*.csv",
+        "datos/*.csv"
+      ],
+      "fallback": "datos/synthetic/maiz_dgp/student.csv"
+    },
+    "columnas": {
+      "region": [
+        "region",
+        "region_natural",
+        "departamento",
+        "dominio",
+        "ambito"
+      ],
+      "altitud_msnm": [
+        "altitud_msnm",
+        "altitud",
+        "elevacion",
+        "elevation",
+        "msnm"
+      ],
+      "dist_capital_km": [
+        "dist_capital_km",
+        "distancia_capital",
+        "dist_capital",
+        "distancia",
+        "distance_capital"
+      ],
+      "precip_mm": [
+        "precip_mm",
+        "precipitacion",
+        "precipitacion_mm",
+        "lluvia",
+        "rainfall"
+      ],
+      "temp_c": [
+        "temp_c",
+        "temperatura",
+        "temperatura_c",
+        "temperature"
+      ],
+      "tamano_ha": [
+        "tamano_ha",
+        "tamano_parcela",
+        "superficie_ha",
+        "area_ha",
+        "hectareas"
+      ],
+      "titulo": [
+        "titulo",
+        "titulo_propiedad",
+        "tenencia",
+        "propiedad"
+      ],
+      "riego": [
+        "riego",
+        "irrigacion",
+        "irrigation",
+        "uso_riego",
+        "acceso_riego"
+      ],
+      "semilla_mejorada": [
+        "semilla_mejorada",
+        "semilla",
+        "semilla_mejorada_1",
+        "improved_seed"
+      ],
+      "fertilizante": [
+        "fertilizante",
+        "fertilizacion",
+        "fertilizer",
+        "uso_fertilizante"
+      ],
+      "mano_obra_dias_ha": [
+        "mano_obra_dias_ha",
+        "mano_obra",
+        "dias_mano_obra_ha",
+        "labor_days_ha"
+      ],
+      "rendimiento_kg_ha": [
+        "rendimiento_kg_ha",
+        "rendimiento",
+        "rendimiento_maiz",
+        "yield_kg_ha",
+        "cosecha_kg_ha"
+      ]
+    }
+  },
+  "dags": [
+    {
+      "id": "dag_01_backdoor_completo",
+      "nombre": "Backdoor con confusores observados",
+      "descripcion": "DAG base: todo confusor observado (región, clima, acceso y parcela) y mediadores post-tratamiento (semilla, fertilizante, mano de obra). El efecto total del riego se identifica ajustando solo por variables previas al riego.",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "semilla_mejorada"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "semilla_mejorada",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "No hay confusores no observados relevantes.",
+        "Semilla, fertilizante y mano de obra son posteriores al riego y no se ajustan.",
+        "Región, clima, distancia, tamaño y título son previos al riego."
+      ],
+      "notas": "Estructura de referencia del proyecto. El ajuste excluye mediadores para no bloquear el efecto total."
+    },
+    {
+      "id": "dag_02_backdoor_parsimonioso",
+      "nombre": "Backdoor parsimonioso",
+      "descripcion": "Versión reducida: solo región, altitud, distancia y tamaño confunden el riego. Precipitación y temperatura afectan al riego pero no directamente a la cosecha (son instrumentos, no confusores).",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "dist_capital_km",
+        "tamano_ha"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "tamano_ha",
+        "temp_c"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "La precipitación y la temperatura solo afectan a la cosecha a través del riego.",
+        "No hay confusión por capital ni por fertilidad del suelo."
+      ],
+      "notas": "Si el clima afecta directamente a Y, este DAG está mal especificado y quedará sesgado."
+    },
+    {
+      "id": "dag_03_clima_confusor",
+      "nombre": "Confusión climática y regional",
+      "descripcion": "DAG sin mediadores: el clima (precipitación, temperatura, altitud) y la región confunden la adopción de riego y afectan directamente a la cosecha.",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "El clima de la campaña es previo a la decisión de riego.",
+        "No hay confusión por capital, suelo o adopción conjunta de insumos."
+      ],
+      "notas": "Aísla el canal total riego→cosecha sin modelar mediadores tecnológicos."
+    },
+    {
+      "id": "dag_04_acceso_economico",
+      "nombre": "Confusión por acceso económico",
+      "descripcion": "DAG centrado en distancia a la capital, tamaño de parcela y título de propiedad como determinantes del acceso al riego y de la cosecha.",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "tamano_ha",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "El clima afecta a la cosecha solo a través del riego (no hay efecto directo).",
+        "Distancia, tamaño y título son previos a la decisión de riego."
+      ],
+      "notas": "Útil si la base real no trae variables climáticas completas."
+    },
+    {
+      "id": "dag_05_capital_latente",
+      "nombre": "Capital del hogar no observado",
+      "descripcion": "DAG con un confusor latente de capital/liquidez que afecta tamaño, título, riego, semilla, fertilizante y cosecha. Ningún conjunto observado satisface el backdoor.",
+      "tipo": "confusor_latente",
+      "estimable": false,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo",
+        "u_capital"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "semilla_mejorada"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "semilla_mejorada",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "u_capital",
+          "tamano_ha"
+        ],
+        [
+          "u_capital",
+          "titulo"
+        ],
+        [
+          "u_capital",
+          "riego"
+        ],
+        [
+          "u_capital",
+          "semilla_mejorada"
+        ],
+        [
+          "u_capital",
+          "fertilizante"
+        ],
+        [
+          "u_capital",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [
+        "u_capital"
+      ],
+      "derivadas": [],
+      "supuestos": [
+        "El capital del hogar no se mide en la base.",
+        "El capital determina conjuntamente insumos, riego y rendimiento."
+      ],
+      "notas": "No identificable puntualmente con observables: requiere cotas, proxies o análisis de sensibilidad."
+    },
+    {
+      "id": "dag_06_suelo_latente",
+      "nombre": "Fertilidad del suelo no observada",
+      "descripcion": "DAG con fertilidad del suelo latente que afecta tanto la decisión de riego como la cosecha. La asociación riego–cosecha queda confundida por el suelo.",
+      "tipo": "confusor_latente",
+      "estimable": false,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo",
+        "u_suelo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "semilla_mejorada"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "semilla_mejorada",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "u_suelo",
+          "riego"
+        ],
+        [
+          "u_suelo",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [
+        "u_suelo"
+      ],
+      "derivadas": [],
+      "supuestos": [
+        "La fertilidad del suelo no se observa o se mide con error.",
+        "Parcelas más fértiles tienen mayor probabilidad de riego y mayor rendimiento."
+      ],
+      "notas": "No identificable con observables; usar proxies de suelo o cotas de Manski."
+    },
+    {
+      "id": "dag_07_mediacion_completa",
+      "nombre": "Mediación completa por insumos y mano de obra",
+      "descripcion": "El riego afecta a la cosecha solo a través de semilla mejorada, fertilizante y mano de obra. No hay efecto directo riego→rendimiento.",
+      "tipo": "mediacion",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "semilla_mejorada"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "semilla_mejorada",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "Todo el efecto del riego pasa por semilla, fertilizante o mano de obra.",
+        "Los mediadores son posteriores al riego y no se ajustan."
+      ],
+      "notas": "Evalúa el supuesto de mediación completa; el SCM estima el efecto total por do(riego)."
+    },
+    {
+      "id": "dag_08_interaccion_fertilizante",
+      "nombre": "Interacción riego × fertilizante",
+      "descripcion": "El riego modifica el efecto del fertilizante: se añade el nodo producto riego_x_fertilizante como causa de la cosecha.",
+      "tipo": "interaccion",
+      "estimable": false,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "riego_x_fertilizante",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "riego_x_fertilizante"
+        ],
+        [
+          "fertilizante",
+          "riego_x_fertilizante"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego_x_fertilizante",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [
+        {
+          "nombre": "riego_x_fertilizante",
+          "tipo": "producto",
+          "columnas": [
+            "riego",
+            "fertilizante"
+          ]
+        }
+      ],
+      "supuestos": [
+        "El efecto del fertilizante depende del acceso a riego.",
+        "El producto riego×fertilizante captura la modificación de efecto."
+      ],
+      "notas": "El nodo producto es determinista; para estimarlo usar CATE por celdas o DML, no un SCM aditivo."
+    },
+    {
+      "id": "dag_09_semilla_confusor",
+      "nombre": "Semilla mejorada como confusor",
+      "descripcion": "Supuesto alternativo: la adopción de semilla mejorada precede al riego y confunde la relación riego–cosecha.",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo",
+        "semilla_mejorada"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "riego"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "semilla_mejorada",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "La semilla se elige antes o al mismo tiempo que el riego.",
+        "Semilla, fertilizante y mano de obra no son descendientes del riego en este DAG."
+      ],
+      "notas": "Contrasta con el DAG base, donde el riego precede a la semilla."
+    },
+    {
+      "id": "dag_10_fertilizante_confusor",
+      "nombre": "Fertilizante como confusor",
+      "descripcion": "Supuesto alternativo: el fertilizante se decide antes del riego y confunde la relación riego–cosecha; la semilla determina el fertilizante.",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo",
+        "semilla_mejorada",
+        "fertilizante"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "mano_obra_dias_ha",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "semilla_mejorada",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "semilla_mejorada",
+          "fertilizante"
+        ],
+        [
+          "fertilizante",
+          "riego"
+        ],
+        [
+          "fertilizante",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "mano_obra_dias_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "mano_obra_dias_ha",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "El fertilizante se decide antes del riego.",
+        "La semilla y el fertilizante son previos al riego."
+      ],
+      "notas": "En el DGP el fertilizante es posterior al riego; este DAG sirve como contraste de robustez."
+    },
+    {
+      "id": "dag_11_frontdoor",
+      "nombre": "Frontdoor por fertilizante con confusión latente",
+      "descripcion": "Hay un confusor latente entre riego y cosecha, pero el riego afecta a la cosecha solo a través del fertilizante. La estrategia frontdoor usa el fertilizante como mediador.",
+      "tipo": "frontdoor",
+      "estimable": false,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "tamano_ha",
+        "temp_c",
+        "titulo",
+        "u_capital"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "u_capital",
+          "riego"
+        ],
+        [
+          "u_capital",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [
+        "u_capital"
+      ],
+      "derivadas": [],
+      "supuestos": [
+        "No hay efecto directo riego→cosecha.",
+        "El fertilizante no comparte confusores no observados con la cosecha."
+      ],
+      "notas": "Frontdoor conceptual: no se estima con el SCM observado porque el confusor latente sigue abierto."
+    },
+    {
+      "id": "dag_12_instrumento_distancia",
+      "nombre": "Instrumento distancia (exclusión violada)",
+      "descripcion": "La distancia a la capital se usa como instrumento del riego, pero también afecta directamente a la cosecha: la restricción de exclusión falla.",
+      "tipo": "instrumental",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "temp_c",
+        "dist_capital_km"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "temp_c"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "La distancia afecta a la cosecha directamente por precios y acceso a insumos.",
+        "La exclusión del instrumento no se cumple."
+      ],
+      "notas": "El SCM se estima por backdoor ajustando distancia, altitud y temperatura; no es una estimación IV válida."
+    },
+    {
+      "id": "dag_13_asociacional",
+      "nombre": "Asociación sin ajuste (línea base)",
+      "descripcion": "DAG bivariado riego→cosecha sin confusores. No es causal: sirve como línea base de la diferencia ingenua.",
+      "tipo": "asociacional",
+      "estimable": true,
+      "causal": false,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [],
+      "nodos": [
+        "rendimiento_kg_ha",
+        "riego"
+      ],
+      "aristas": [
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "No se ajusta por ningún confusor."
+      ],
+      "notas": "La estimación coincide con la diferencia de medias; se reporta solo como referencia."
+    },
+    {
+      "id": "dag_14_region",
+      "nombre": "Comparación dentro de región",
+      "descripcion": "La región natural es el único confusor: se compara riego y cosecha dentro de cada región (costa, sierra, selva).",
+      "tipo": "backdoor",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region"
+      ],
+      "nodos": [
+        "region",
+        "rendimiento_kg_ha",
+        "riego"
+      ],
+      "aristas": [
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "Dentro de cada región no quedan confusores relevantes.",
+        "La región es previa a todas las decisiones de manejo."
+      ],
+      "notas": "Útil para ver si la asociación se sostiene al comparar solo dentro de región."
+    },
+    {
+      "id": "dag_15_mediacion_fertilizante",
+      "nombre": "Mediación solo por fertilizante",
+      "descripcion": "El riego afecta a la cosecha únicamente a través del fertilizante; no hay efecto directo ni canal por mano de obra.",
+      "tipo": "mediacion",
+      "estimable": true,
+      "causal": true,
+      "tratamiento": "riego",
+      "resultado": "rendimiento_kg_ha",
+      "ajuste": [
+        "region",
+        "altitud_msnm",
+        "precip_mm",
+        "temp_c",
+        "dist_capital_km",
+        "tamano_ha",
+        "titulo"
+      ],
+      "nodos": [
+        "altitud_msnm",
+        "dist_capital_km",
+        "fertilizante",
+        "precip_mm",
+        "region",
+        "rendimiento_kg_ha",
+        "riego",
+        "tamano_ha",
+        "temp_c",
+        "titulo"
+      ],
+      "aristas": [
+        [
+          "region",
+          "altitud_msnm"
+        ],
+        [
+          "region",
+          "precip_mm"
+        ],
+        [
+          "region",
+          "temp_c"
+        ],
+        [
+          "region",
+          "dist_capital_km"
+        ],
+        [
+          "region",
+          "tamano_ha"
+        ],
+        [
+          "region",
+          "riego"
+        ],
+        [
+          "region",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "altitud_msnm",
+          "temp_c"
+        ],
+        [
+          "altitud_msnm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "riego"
+        ],
+        [
+          "precip_mm",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "temp_c",
+          "riego"
+        ],
+        [
+          "temp_c",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "dist_capital_km",
+          "riego"
+        ],
+        [
+          "dist_capital_km",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "tamano_ha",
+          "titulo"
+        ],
+        [
+          "tamano_ha",
+          "riego"
+        ],
+        [
+          "tamano_ha",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "titulo",
+          "riego"
+        ],
+        [
+          "titulo",
+          "rendimiento_kg_ha"
+        ],
+        [
+          "riego",
+          "fertilizante"
+        ],
+        [
+          "fertilizante",
+          "rendimiento_kg_ha"
+        ]
+      ],
+      "latentes": [],
+      "derivadas": [],
+      "supuestos": [
+        "Todo el efecto del riego pasa por el fertilizante.",
+        "No hay efecto directo riego→cosecha."
+      ],
+      "notas": "Canal único de mediación; compara con el DAG de mediación completa."
+    }
+  ]
+}
