@@ -17,3 +17,11 @@ Generado por [`notebooks/creacion_datos/01_descarga_ena_2025.ipynb`](../../../no
 
 Códigos de maíz: `2107` amarillo duro, `2108` amiláceo, `2109` choclo, `2110` morado, `2706` chala.
 Clave del productor: `CCDD, CCPP, CCDI, NSEGM, ID_PROD, UA`. Peso muestral: `FACTOR_PRODUCTOR`.
+
+## Archivos derivados
+
+| Archivo | Contenido | Creado por |
+|---|---|---|
+| `maiz_analitica.csv` | Base analítica: maíz amarillo duro y amiláceo, con T, Y, covariables, clima y altitud | `02_limpieza_ena_2025.ipynb` |
+| `clima_celdas_nasa_power.csv` | Lluvia y temperatura mensual 2022–2025 por celda de 0.5° ([NASA POWER](https://power.larc.nasa.gov)) | `02_limpieza_ena_2025.ipynb` |
+| `altitud_coordenadas.csv` | Altitud de cada coordenada ([API de elevación de Open-Meteo](https://open-meteo.com/en/docs/elevation-api)) | `02_limpieza_ena_2025.ipynb` |
