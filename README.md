@@ -20,10 +20,12 @@ Las **presentaciones** explican el proyecto y sus resultados:
 ```text
 ├── presentaciones/          PDF de las presentaciones
 ├── notebooks/
-│   ├── creacion_datos/      00 · simula los datos y los guarda en datos/
+│   ├── creacion_datos/      00 · simula los datos · 01 · descarga los datos reales (ENA 2025)
 │   └── test/                01–03 · análisis causal sobre esos datos
 ├── src/                     funciones que usan los notebooks
-├── datos/synthetic/         datos simulados (observacional y experimento aleatorio)
+├── datos/
+│   ├── real/                ENA 2025 (INEI): extracto de productores de maíz
+│   └── synthetic/           datos simulados (observacional y experimento aleatorio)
 ├── referencias/             papers de apoyo
 └── docs/                    planificación del proyecto (Etapa 1)
 ```
@@ -33,6 +35,7 @@ Las **presentaciones** explican el proyecto y sus resultados:
 | Notebook | Contenido |
 |---|---|
 | [`creacion_datos/00_creacion_datos_simulados`](notebooks/creacion_datos/00_creacion_datos_simulados.ipynb) | Simula 5 000 parcelas en dos diseños (observacional y aleatorio) y muestra el efecto verdadero |
+| [`creacion_datos/01_descarga_ena_2025`](notebooks/creacion_datos/01_descarga_ena_2025.ipynb) | Descarga la ENA 2025 del INEI (datos abiertos) y guarda el extracto de productores de maíz |
 | [`test/01_revision1_fertilizante_maiz`](notebooks/test/01_revision1_fertilizante_maiz.ipynb) | Revisión 1: DAG a priori y estimadores de Nivel 1 |
 | [`test/02_bloqueI_completo_fertilizante_maiz`](notebooks/test/02_bloqueI_completo_fertilizante_maiz.ipynb) | Revisión 2: Bloque I completo, cotas de Manski, PC/FCI y robustez |
 | [`test/03_scm_dowhy_experimento_aleatorio`](notebooks/test/03_scm_dowhy_experimento_aleatorio.ipynb) | Revisión 3: SCM con DoWhy, ATE con `do()`, experimento aleatorio y CATE |
@@ -44,4 +47,6 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Ejecutar primero `notebooks/creacion_datos/00_creacion_datos_simulados.ipynb` y después los de `notebooks/test/`. Semilla: 42.
+Ejecutar primero los notebooks de `notebooks/creacion_datos/` y después los de `notebooks/test/`.
+
+**Datos reales:** [ENA 2025](datos/real/ena_2025_maiz/) del INEI, Plataforma Nacional de Datos Abiertos, licencia ODbL. Los notebooks de `test/` aún usan los datos simulados; la integración de la ENA es la siguiente etapa. Semilla: 42.
