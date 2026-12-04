@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Si usas este proyecto, por favor cita esta referencia."
+type: software
+title: "Fertilizante y rendimiento del maíz en el Perú: proyecto de inferencia causal"
+abstract: >-
+  Proyecto académico de inferencia causal aplicada al efecto del fertilizante y
+  del riego sobre el rendimiento del maíz en el Perú, con DAGs, SCM, cotas de
+  Manski, descubrimiento causal y análisis de sensibilidad.
+authors:
+  - family-names: Valero
+    given-names: Victor
+version: 0.1.0
+date-released: 2026-12-03
+url: "https://github.com/vicvalero2205/des504-fertilizante-maiz"
+repository-code: "https://github.com/vicvalero2205/des504-fertilizante-maiz"
+license: MIT
+keywords:
+  - inferencia causal
+  - causal inference
+  - maíz
+  - riego
+  - DAG
+  - SCM
+  - Perú

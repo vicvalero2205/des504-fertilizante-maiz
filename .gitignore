@@ -1,7 +1,19 @@
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.venv/
+venv/
+.idea/
 .DS_Store
+
 *.aux
 *.log
 *.nav
@@ -9,5 +21,6 @@ __pycache__/
 *.snm
 *.toc
 *.vrb
+
 datos/raw/
 resultados/

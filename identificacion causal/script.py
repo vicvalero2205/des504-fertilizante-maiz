@@ -312,7 +312,7 @@ def graficar_dag(dag: dict[str, Any], G: nx.DiGraph, ruta: Path, seed: int) -> N
         "precip_mm": "precip.",
         "temp_c": "temp.",
         "tamano_ha": "tamaño",
-        "riego_x_fertilizante": "riego×fert",
+        "riego_x_fertilizante": "riego*fert",
         "u_capital": "U capital",
         "u_suelo": "U suelo",
     }
@@ -467,7 +467,7 @@ def main() -> int:
                 est["mecanismos"].to_csv(salida / "scm" / f"{dag['id']}_mecanismos.csv")
                 print(f"  ATE SCM={est['ate_scm']:.1f} · ingenuo={est['ate_ingenuo']:.1f} "
                       f"· lineal ajustado={est['ate_lineal_ajustado']:.1f} kg/ha")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 fila["estado"] = "error_fit"
                 fila["error"] = f"{type(exc).__name__}: {exc}"
                 print(f"  ERROR al ajustar el SCM: {fila['error']}")

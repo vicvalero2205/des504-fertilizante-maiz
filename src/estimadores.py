@@ -125,4 +125,4 @@ def matching_ps(y: np.ndarray, t: np.ndarray, e: np.ndarray, caliper_sd: float =
     d = y[i1[ok]] - y[i0[idx[ok, 0]]]
     return {"metodo": "Matching PS 1:1 (ATT)", "ate": d.mean(), "se": d.std(ddof=1) / np.sqrt(len(d)),
             "diferencias": d, "pares": int(ok.sum()), "descartados": int((~ok).sum()),
-            "controles_unicos": int(len(np.unique(idx[ok, 0])))}
+            "controles_unicos": len(np.unique(idx[ok, 0]))}

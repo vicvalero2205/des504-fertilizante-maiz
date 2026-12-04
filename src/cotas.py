@@ -52,8 +52,8 @@ def _cotas_un_estrato(y: np.ndarray, t: np.ndarray, y_min: float, y_max: float) 
 
     return {"n": len(y), "p": p, "y_min": y_min, "y_max": y_max,
             "naive": m1 - m0,
-            **{f"{s}|inf": b[0] for s, b in zip(SUPUESTOS, (sin, mts, mtr, mtr_mts))},
-            **{f"{s}|sup": b[1] for s, b in zip(SUPUESTOS, (sin, mts, mtr, mtr_mts))}}
+            **{f"{s}|inf": b[0] for s, b in zip(SUPUESTOS, (sin, mts, mtr, mtr_mts), strict=True)},
+            **{f"{s}|sup": b[1] for s, b in zip(SUPUESTOS, (sin, mts, mtr, mtr_mts), strict=True)}}
 
 
 def soporte(y: np.ndarray, q: float = 0.005) -> tuple[float, float]:

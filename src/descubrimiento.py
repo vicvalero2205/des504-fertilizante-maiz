@@ -78,11 +78,9 @@ def _aristas(G) -> list[tuple[str, str, str]]:
     for e in G.get_graph_edges():
         a, b = e.get_node1().get_name(), e.get_node2().get_name()
         ma, mb = _MARCA[e.get_endpoint1().name], _MARCA[e.get_endpoint2().name]
-        if ma == ">" and mb != ">":            # la flecha está en A: invertir
+        # Invertir si la flecha está en A, o si es simétrica y conviene el orden alfabético.
+        if (ma == ">" and mb != ">") or ((ma == mb or (ma, mb) == ("-", "o")) and a > b):
             a, b, ma, mb = b, a, mb, ma
-        elif ma == mb or (ma, mb) == ("-", "o"):  # simétricas: orden alfabético
-            if a > b:
-                a, b, ma, mb = b, a, mb, ma
         tipo = {"->": "-->", "o>": "o->", ">>": "<->", "oo": "o-o",
                 "--": "---", "-o": "-o", "o-": "o-"}[ma + mb]
         out.append((a, b, tipo))
@@ -151,7 +149,8 @@ def comparar_esqueleto(aristas: list[tuple[str, str, str]],
     ref = {frozenset(e) for e in referencia}
     tp = apr & ref
     sobran, faltan = apr - ref, ref - apr
-    fmt = lambda s: sorted(" — ".join(sorted(p)) for p in s)
+    def fmt(s):
+        return sorted(" — ".join(sorted(p)) for p in s)
     return {"aprendidas": len(apr), "referencia": len(ref), "coinciden": len(tp),
             "precision": len(tp) / max(len(apr), 1), "recall": len(tp) / max(len(ref), 1),
             "SHD_esqueleto": len(sobran) + len(faltan),

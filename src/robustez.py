@@ -107,7 +107,9 @@ def gamma_critico(diferencias: np.ndarray, alpha: float = 0.05, hasta: float = 5
     """Γ* = menor Γ para el que el p-valor máximo de Wilcoxon supera ``alpha``."""
     from scipy.optimize import brentq
 
-    f = lambda g: rosenbaum_wilcoxon(diferencias, [g])["p_valor_max"].iloc[0] - alpha
+    def f(g: float) -> float:
+        return rosenbaum_wilcoxon(diferencias, [g])["p_valor_max"].iloc[0] - alpha
+
     if f(1.0) > 0:
         return 1.0
     if f(hasta) < 0:

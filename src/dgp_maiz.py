@@ -108,7 +108,8 @@ def simular_parcelas(n: int = 5000, seed: int = SEED, asignacion: str = "observa
 
     # --- Mediador post-tratamiento: mano de obra (días/ha) ---
     eps_mo = rng.normal(0, 6, n)
-    mano_obra = lambda t: (40 + 15 * t + 10 * riego - 5 * np.log(tamano) + eps_mo).clip(5)
+    def mano_obra(t: int) -> np.ndarray:
+        return (40 + 15 * t + 10 * riego - 5 * np.log(tamano) + eps_mo).clip(5)
     mo0, mo1 = mano_obra(0), mano_obra(1)
 
     # --- Resultados potenciales ---

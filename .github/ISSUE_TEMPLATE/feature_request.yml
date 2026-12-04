@@ -1,0 +1,25 @@
+name: Solicitud de mejora
+description: Propón una mejora o una nueva funcionalidad
+title: "[Mejora]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema o motivación
+      description: ¿Qué necesidad o limitación motiva la propuesta?
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Describe la solución que te gustaría ver.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+    validations:
+      required: false

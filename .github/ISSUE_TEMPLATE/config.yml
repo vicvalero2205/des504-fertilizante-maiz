@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación del proyecto
+    url: https://github.com/vicvalero2205/des504-fertilizante-maiz#readme
+    about: Consulta el README antes de abrir un issue.

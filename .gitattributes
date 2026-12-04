@@ -1,0 +1,22 @@
+* text=auto eol=lf
+
+*.py text
+*.md text
+*.json text
+*.yml text
+*.yaml text
+*.toml text
+*.cff text
+*.csv text
+*.ipynb text
+*.gml text
+*.tex text
+*.bib text
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pkl binary
+*.zip binary

@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks", "datos", "presentaciones"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM", "RUF"]
+# El proyecto usa símbolos matemáticos (τ, ×, −) en docstrings y algunas
+# líneas largas de expresiones; no se fuerzan cambios cosméticos en src/.
+ignore = ["E501", "RUF002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
