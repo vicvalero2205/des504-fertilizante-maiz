@@ -45,7 +45,7 @@ DAG_V1 = [
     ("semilla", "fert"), ("semilla", "rend"),
     ("fert", "mano_obra"), ("fert", "rend"), ("mano_obra", "rend"),
     ("costa", "selva"),
-] + [
+    *[
     # Variables de la ENA 2025 (DAG corregido con datos reales): el crédito depende del
     # título; el clima (lluvia) decide el riego; abono, plaguicida y cultivo asociado son
     # decisiones de manejo que afectan el rendimiento.
@@ -54,6 +54,7 @@ DAG_V1 = [
     ("costa", "abono"), ("selva", "abono"), ("abono", "rend"),
     ("costa", "plaguicida"), ("riego", "plaguicida"), ("plaguicida", "rend"),
     ("selva", "asociado"), ("asociado", "fert"), ("asociado", "rend"),
+    ],
 ]
 # Correcciones: la precipitación depende de la región (clima), no de la altitud;
 # la temperatura no entra al rendimiento una vez dados región, altitud y lluvia;
