@@ -27,18 +27,19 @@ NODOS = {
     "costa": "costa", "selva": "selva",
     "altitud_msnm": "altitud", "dist_capital_km": "distancia",
     "precip_mm": "precip", "temp_c": "temp",
-    "tamano_ha": "log_tamano", "titulo": "titulo", "riego": "riego",
-    "semilla_mejorada": "semilla", "fertilizante": "fert",
+    "tamano_ha": "log_tamano", "titulo": "titulo", "credito": "credito", "riego": "riego",
+    "semilla_mejorada": "semilla", "abono": "abono", "plaguicida": "plaguicida",
+    "asociado": "asociado", "fertilizante": "fert",
     "mano_obra_dias_ha": "mano_obra", "rendimiento_kg_ha": "rend",
 }
 
 # Capas temporales/causales: ninguna flecha puede ir de una capa mayor a una menor.
-# Semilla y fertilizante comparten capa: se deciden juntos en la siembra.
+# Semilla, abono, plaguicida, cultivo asociado y fertilizante comparten capa: se deciden juntos en la siembra.
 CAPAS = {
     0: ["costa", "selva", "altitud", "distancia"],
     1: ["precip", "temp"],
-    2: ["log_tamano", "titulo", "riego"],
-    3: ["semilla", "fert"],
+    2: ["log_tamano", "titulo", "credito", "riego"],
+    3: ["semilla", "abono", "plaguicida", "asociado", "fert"],
     4: ["mano_obra"],
     5: ["rend"],
 }

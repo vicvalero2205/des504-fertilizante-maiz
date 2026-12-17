@@ -29,7 +29,7 @@ from scipy import stats
 
 SEED = 42
 T, Y = "fertilizante", "rendimiento_kg_ha"
-BINARIAS = ["titulo", "riego", "semilla_mejorada", "fertilizante"]
+BINARIAS = ["titulo", "credito", "riego", "semilla_mejorada", "abono", "plaguicida", "asociado", "fertilizante"]
 
 # ---------------------------------------------------------------------------
 # DAG en nombres de descubrimiento.py (costa/selva como dummies) — para falsar
@@ -45,6 +45,15 @@ DAG_V1 = [
     ("semilla", "fert"), ("semilla", "rend"),
     ("fert", "mano_obra"), ("fert", "rend"), ("mano_obra", "rend"),
     ("costa", "selva"),
+] + [
+    # Variables de la ENA 2025 (DAG corregido con datos reales): el crédito depende del
+    # título; el clima (lluvia) decide el riego; abono, plaguicida y cultivo asociado son
+    # decisiones de manejo que afectan el rendimiento.
+    ("titulo", "credito"), ("costa", "credito"), ("credito", "fert"),
+    ("precip", "riego"),
+    ("costa", "abono"), ("selva", "abono"), ("abono", "rend"),
+    ("costa", "plaguicida"), ("riego", "plaguicida"), ("plaguicida", "rend"),
+    ("selva", "asociado"), ("asociado", "fert"), ("asociado", "rend"),
 ]
 # Correcciones: la precipitación depende de la región (clima), no de la altitud;
 # la temperatura no entra al rendimiento una vez dados región, altitud y lluvia;
@@ -62,8 +71,10 @@ DAG_V2 = [e for e in DAG_V1 if e not in QUITAR_V2] + AGREGAR_V2
 _COL = {"altitud": "altitud_msnm", "distancia": "dist_capital_km", "precip": "precip_mm",
         "temp": "temp_c", "log_tamano": "tamano_ha", "titulo": "titulo", "riego": "riego",
         "semilla": "semilla_mejorada", "fert": T, "mano_obra": "mano_obra_dias_ha", "rend": Y,
-        "costa": "region", "selva": "region"}
-LATENTES = {"u_capital": ["tamano_ha", "titulo", "riego", "semilla_mejorada", T, Y],
+        "costa": "region", "selva": "region",
+        "credito": "credito", "abono": "abono", "plaguicida": "plaguicida", "asociado": "asociado"}
+LATENTES = {"u_capital": ["tamano_ha", "titulo", "credito", "riego", "semilla_mejorada",
+                          "abono", "plaguicida", T, Y],
             "u_suelo": [Y]}
 
 
